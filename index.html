@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f1e">
+<title>X | تحلیل‌گر آماری کرش</title>
+<style>
+:root{--bg:#080f1e;--panel:#111c30;--panel2:#17243b;--line:#263752;--text:#eef4ff;--muted:#9aabc4;--blue:#54a6ff;--green:#32d39a;--red:#ff6b78;--gold:#ffc66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#142b4c 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#061326;font-weight:bold}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}.side{background:#0b1527;border-left:1px solid var(--line);padding:22px 15px}.brand{font-size:25px;font-weight:900;letter-spacing:2px;color:var(--blue);padding:5px 12px 25px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:0;margin-top:7px}.nav{display:grid;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:right;font-weight:normal}.nav button.active,.nav button:hover{background:#172943;color:white}.main{padding:25px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.top h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:7px}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--green);font-size:12px}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}.card{background:linear-gradient(145deg,var(--panel),#0e192b);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.card h3{margin:0 0 12px;font-size:14px;color:#c7d7ee}.metric{font-size:27px;font-weight:bold}.muted{color:var(--muted);font-size:12px}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.section-title{font-size:17px;margin:20px 0 12px}.two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.chart-wrap{height:240px;position:relative}canvas{width:100%;height:100%}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.field{background:#0a1424;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;min-width:0}.field.small{width:115px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:normal} .tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#1a304a;font-size:11px}.notice{border-right:3px solid var(--gold);padding:10px 12px;background:#211e1a;color:#e8d7b6;border-radius:8px;font-size:12px;line-height:1.9}.signal{padding:14px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:#101d31}.signal strong{display:block;margin-bottom:6px}.actions{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#4a202c;color:#ffdce0}.secondary{background:#233651;color:#e7f1ff}.positive{background:#164a3c;color:#d9fff2}.empty{text-align:center;color:var(--muted);padding:25px}.footer{margin-top:24px;color:#7487a2;font-size:11px;text-align:center}
+@media(max-width:850px){.app{grid-template-columns:1fr}.side{border-left:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.main{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:420px){.metric{font-size:22px}.card{padding:13px}.top h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand">X <small>CRASH STATISTICS LAB</small></div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="dashboard">نمای کلی</button>
+    <button data-page="history">تاریخچه ضرایب</button>
+    <button data-page="analysis">تحلیل آماری</button>
+    <button data-page="signals">بررسی‌ها</button>
+    <button data-page="risk">مدیریت ریسک</button>
+    <button data-page="users">مدیریت کاربران</button>
+    <button data-page="settings">تنظیمات</button>
+  </nav>
+</aside>
+<main class="main">
+<header class="top"><div><h1 id="pageTitle">داشبورد تحلیل X</h1><div class="sub">محیط آزمایشی برای ثبت و بررسی داده‌ها</div></div><span class="pill">● حالت محلی / آزمایشی</span></header>
+
+<section class="page active" id="dashboard">
+ <div class="grid">
+  <div class="card"><h3>تعداد داده‌ها</h3><div class="metric" id="countMetric">0</div><div class="muted">ضرایب ثبت‌شده</div></div>
+  <div class="card"><h3>میانگین ضرایب</h3><div class="metric gold" id="avgMetric">—</div><div class="muted">بر اساس داده‌های واردشده</div></div>
+  <div class="card"><h3>بیشترین ضریب</h3><div class="metric green" id="maxMetric">—</div><div class="muted">در تاریخچه فعلی</div></div>
+  <div class="card"><h3>کمتر از ۲</h3><div class="metric red" id="lowMetric">0</div><div class="muted">تعداد موارد ثبت‌شده</div></div>
+ </div>
+ <div class="two">
+  <div class="card"><h3>نمودار آخرین ضرایب</h3><div class="chart-wrap"><canvas id="chart"></canvas></div></div>
+  <div class="card"><h3>ثبت سریع ضریب</h3><p class="muted">ضریب مشاهده‌شده را وارد کن؛ داده فقط در همین مرورگر ذخیره می‌شود.</p><div class="row"><input class="field small" id="quickValue" type="number" min="1" step=".01" placeholder="مثلاً 2.45"><button onclick="addQuick()">ثبت ضریب</button></div><div class="sub" id="quickMsg"></div><div class="notice" style="margin-top:18px">این ابزار نتیجه دور بعدی را پیش‌بینی نمی‌کند. نمودار و آمار فقط داده‌های گذشته را نمایش می‌دهند.</div></div>
+ </div>
+ <h2 class="section-title">آخرین داده‌ها</h2><div class="card" id="recentBox"></div>
+</section>
+
+<section class="page" id="history">
+ <div class="card"><h3>افزودن داده به تاریخچه</h3><div class="row"><input class="field small" id="historyValue" type="number" min="1" step=".01" placeholder="ضریب"><button onclick="addHistory()">افزودن</button><button class="secondary" onclick="exportCSV()">خروجی CSV</button><button class="danger" onclick="clearHistory()">پاک‌کردن تاریخچه</button></div><p class="muted">هر ضریب باید عددی بزرگ‌تر یا مساوی ۱ باشد.</p></div>
+ <h2 class="section-title">همه داده‌ها</h2><div class="card" id="historyBox"></div>
+</section>
+
+<section class="page" id="analysis">
+ <div class="grid">
+  <div class="card"><h3>میانه</h3><div class="metric" id="medianMetric">—</div></div>
+  <div class="card"><h3>درصد بالای ۲</h3><div class="metric green" id="over2Metric">—</div></div>
+  <div class="card"><h3>درصد بالای ۵</h3><div class="metric gold" id="over5Metric">—</div></div>
+  <div class="card"><h3>انحراف معیار</h3><div class="metric" id="stdMetric">—</div></div>
+ </div>
+ <div class="card"><h3>خلاصه آماری</h3><div id="analysisText" class="muted">برای مشاهده آمار، ابتدا چند ضریب ثبت کن.</div></div>
+</section>
+
+<section class="page" id="signals">
+ <div class="notice">موارد زیر صرفاً خلاصه‌سازی آماری داده‌های واردشده‌اند؛ سیگنال شرط‌بندی یا پیش‌بینی نتیجه آینده نیستند.</div>
+ <h2 class="section-title">بررسی داده‌ها</h2><div id="signalBox"></div>
+ <button onclick="refresh()">به‌روزرسانی بررسی‌ها</button>
+</section>
+
+<section class="page" id="risk">
+ <div class="card"><h3>ماشین‌حساب مدیریت ریسک</h3><div class="row" style="margin:12px 0"><label>موجودی فرضی</label><input class="field small" id="balance" type="number" value="1000" min="0"></div><div class="row" style="margin:12px 0"><label>درصد ریسک</label><input class="field small" id="riskPercent" type="number" value="1" min="0" max="100" step=".1"></div><button onclick="calculateRisk()">محاسبه</button><h2 class="section-title" id="riskResult">مبلغ ریسک: 10</h2><p class="muted">این محاسبه آموزشی است و توصیه‌ای برای شرط‌بندی یا سرمایه‌گذاری نیست.</p></div>
+</section>
+
+<section class="page" id="users">
+ <div class="notice">این قسمت فقط نمایشی و محلی است؛ کاربر واقعی، احراز هویت یا مدیریت چندنفره ندارد.</div>
+ <div class="card" style="margin-top:14px"><h3>وضعیت محیط</h3><p>نوع حساب: <b>مدیر محلی</b></p><p>ذخیره‌سازی: <b>مرورگر همین دستگاه</b></p><p>اتصال سرور: <b class="red">فعال نیست</b></p></div>
+</section>
+
+<section class="page" id="settings">
+ <div class="card"><h3>تنظیمات داده</h3><p class="muted">اطلاعات با localStorage در همین مرورگر ذخیره می‌شوند.</p><div class="actions"><button class="secondary" onclick="exportCSV()">پشتیبان‌گیری CSV</button><button class="danger" onclick="clearHistory()">حذف همه داده‌ها</button></div><p class="muted" style="margin-top:16px">برای استفاده چندکاربره، داده زنده و ورود امن، باید سرور و بک‌اند جداگانه ساخته و متصل شود.</p></div>
+</section>
+<div class="footer">X Analytics • ابزار آماری آزمایشی • بدون اتصال به بازی</div>
+</main>
+</div>
+<script>
+const KEY='x_crash_history_v1';
+let historyRows=[];
+try{historyRows=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(historyRows))historyRows=[];}catch(e){historyRows=[];}
+const fmt=n=>Number(n).toFixed(2);
+function save(){localStorage.setItem(KEY,JSON.stringify(historyRows));refresh();}
+function addValue(raw){const n=Number(raw);if(!Number.isFinite(n)||n<1){alert('یک ضریب معتبر بزرگ‌تر یا مساوی ۱ وارد کن.');return false;}historyRows.unshift({value:n,time:new Date().toLocaleString('fa-IR')});historyRows=historyRows.slice(0,500);save();return true;}
+function addQuick(){const el=document.getElementById('quickValue');if(addValue(el.value)){el.value='';document.getElementById('quickMsg').textContent='ضریب ثبت شد.';}}
+function addHistory(){const el=document.getElementById('historyValue');if(addValue(el.value))el.value='';}
+function clearHistory(){if(!confirm('همه ضرایب ذخیره‌شده پاک شوند؟'))return;historyRows=[];save();}
+function stats(){const a=historyRows.map(x=>Number(x.value)).filter(Number.isFinite);if(!a.length)return null;const sorted=[...a].sort((x,y)=>x-y),mean=a.reduce((s,x)=>s+x,0)/a.length;const mid=Math.floor(sorted.length/2);const median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;const variance=a.reduce((s,x)=>s+(x-mean)**2,0)/a.length;return {a,mean,median,max:Math.max(...a),low:a.filter(x=>x<2).length,over2:a.filter(x=>x>=2).length,over5:a.filter(x=>x>=5).length,std:Math.sqrt(variance)};}
+function table(rows){if(!rows.length)return '<div class="empty">هنوز داده‌ای ثبت نشده است.</div>';return '<div style="overflow:auto"><table><thead><tr><th>#</th><th>ضریب</th><th>زمان ثبت</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td class="${r.value>=2?'green':'red'}">${fmt(r.value)}x</td><td>${r.time||'—'}</td></tr>`).join('')+'</tbody></table></div>';}
+function drawChart(){const c=document.getElementById('chart');if(!c)return;const ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263752';ctx.lineWidth=1;for(let i=1;i<=4;i++){let y=h*i/5;ctx.beginPath();ctx.moveTo(8,y);ctx.lineTo(w-8,y);ctx.stroke();}const vals=historyRows.slice(0,30).reverse().map(x=>x.value);if(!vals.length){ctx.fillStyle='#9aabc4';ctx.font='13px Tahoma';ctx.textAlign='center';ctx.fillText('پس از ثبت داده، نمودار نمایش داده می‌شود',w/2,h/2);return;}const max=Math.max(5,...vals),step=(w-24)/Math.max(1,vals.length-1);ctx.beginPath();vals.forEach((v,i)=>{const x=12+i*step,y=h-12-(v/max)*(h-28);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle='#54a6ff';ctx.lineWidth=2.5;ctx.stroke();vals.forEach((v,i)=>{const x=12+i*step,y=h-12-(v/max)*(h-28);ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=v>=2?'#32d39a':'#ff6b78';ctx.fill();});}
+function refresh(){const s=stats();document.getElementById('countMetric').textContent=historyRows.length;document.getElementById('avgMetric').textContent=s?fmt(s.mean)+'x':'—';document.getElementById('maxMetric').textContent=s?fmt(s.max)+'x':'—';document.getElementById('lowMetric').textContent=s?s.low:'0';document.getElementById('recentBox').innerHTML=table(historyRows.slice(0,5));document.getElementById('historyBox').innerHTML=table(historyRows);document.getElementById('medianMetric').textContent=s?fmt(s.median)+'x':'—';document.getElementById('over2Metric').textContent=s?fmt(s.over2/s.a.length*100)+'٪':'—';document.getElementById('over5Metric').textContent=s?fmt(s.over5/s.a.length*100)+'٪':'—';document.getElementById('stdMetric').textContent=s?fmt(s.std):'—';document.getElementById('analysisText').textContent=s?`از ${s.a.length} داده، میانگین ${fmt(s.mean)}، میانه ${fmt(s.median)} و بیشترین مقدار ${fmt(s.max)} بوده است. این اعداد فقط توصیف نمونه ثبت‌شده هستند و احتمال نتیجه بعدی را مشخص نمی‌کنند.`:'برای مشاهده آمار، ابتدا چند ضریب ثبت کن.';document.getElementById('signalBox').innerHTML=s?`<div class="signal"><strong>حجم نمونه</strong><span class="muted">${s.a.length} داده در تاریخچه موجود است.</span></div><div class="signal"><strong>سهم ضرایب ۲ یا بیشتر</strong><span class="muted">${fmt(s.over2/s.a.length*100)} درصد از داده‌های ثبت‌شده.</span></div><div class="signal"><strong>پراکندگی</strong><span class="muted">انحراف معیار نمونه فعلی ${fmt(s.std)} است؛ این شاخص تضمینی برای الگوی آینده نیست.</span></div>`:'<div class="empty">برای تولید خلاصه آماری، داده ثبت کن.</div>';drawChart();}
+function calculateRisk(){const b=Number(document.getElementById('balance').value),p=Number(document.getElementById('riskPercent').value);if(b<0||p<0||p>100||!Number.isFinite(b+p)){alert('مقادیر معتبر وارد کن.');return;}document.getElementById('riskResult').textContent='مبلغ ریسک: '+fmt(b*p/100);}
+function exportCSV(){if(!historyRows.length){alert('تاریخچه خالی است.');return;}const rows=[['value','time'],...historyRows.map(x=>[x.value,x.time])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='x-history.csv';a.click();URL.revokeObjectURL(url);}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));const names={dashboard:'داشبورد تحلیل X',history:'تاریخچه ضرایب',analysis:'تحلیل آماری',signals:'بررسی‌های آماری',risk:'مدیریت ریسک',users:'مدیریت کاربران',settings:'تنظیمات'};document.getElementById('pageTitle').textContent=names[b.dataset.page];if(b.dataset.page==='dashboard')drawChart();});
+window.addEventListener('resize',drawChart);refresh();calculateRisk();
+</script>
+</body>
+  </html>
